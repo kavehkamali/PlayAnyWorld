@@ -70,6 +70,7 @@ Simplified: camera pictures have no sensor noise or blur, lens and joint calibra
 | Test, 26 December 2026 | Chores done |
 |---|---|
 | 20 made-up homes, new to Astra and the robot, one try each | 34 of 40 (85%, 95% range 71 to 93%) |
+| The same 40 chores without motion planning and learned body numbers | 31 of 40 (a difference too small to prove anything) |
 | Three hand-built kitchens, two of them used during development | 6 of 8 |
 
 All in simulation. The plan, its changes and every single run are in [`bench`](bench/PLAN.md).
