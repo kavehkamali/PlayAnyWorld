@@ -1,0 +1,8 @@
+// Clips play only while they can be seen, and not at all for people who asked for less motion.
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, clips = [...document.querySelectorAll('video')];
+if (calm) for (const v of clips) v.controls = true; else { const eye = new IntersectionObserver(L => { for (const e of L) e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause(); }, { rootMargin: '80px' }); for (const v of clips) eye.observe(v); }
+// The teaser turns into the live demo, in the same place and size. Small screens open it as its own page.
+const stage = document.getElementById('stage'), open = () => { if (innerWidth < 900) { location.href = 'play/'; return; } stage.scrollIntoView({ block: 'center' }); if (stage.querySelector('iframe')) return; const f = document.createElement('iframe'); f.src = 'play/'; f.title = 'Live demo'; f.allow = 'fullscreen; clipboard-write'; stage.replaceChildren(f); f.focus(); const s = document.getElementById('full'); s.hidden = false; s.onclick = () => (stage.requestFullscreen ? stage.requestFullscreen() : (location.href = 'play/')); };
+if (stage) for (const b of document.querySelectorAll('.launch')) b.addEventListener('click', e => { e.preventDefault(); open(); });
+document.getElementById('new')?.addEventListener('click', e => { e.currentTarget.href = 'play/?world=' + (300 + Math.floor(Math.random() * 99999)); });
+document.getElementById('copy')?.addEventListener('click', async e => { await navigator.clipboard.writeText(document.getElementById('bib').textContent); e.target.textContent = 'Copied'; setTimeout(() => { e.target.textContent = 'Copy'; }, 1600); });
