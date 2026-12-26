@@ -1,0 +1,1 @@
+export{t as Doctor}from"./dx-CET707yS.js";
