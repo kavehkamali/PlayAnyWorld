@@ -1,5 +1,7 @@
 # Third-party parts
 
+The MIT licence in `LICENSE` covers this project's own code. The parts below are the work of others and keep their own licences.
+
 | Part | Where | Source | Licence |
 |---|---|---|---|
 | Robot model and meshes (G1-D, Dex3-1) | `public/robot.xml`, `public/robot.glb`, robot part of `public/scenes/*/world.xml` | [unitree_ros](https://github.com/unitreerobotics/unitree_ros), Unitree Robotics. Converted, simplified and recoloured | BSD-3-Clause, text below |

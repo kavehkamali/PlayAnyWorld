@@ -98,4 +98,4 @@ This is a simulation; nothing here has been tested on a real robot. "Any world" 
 - Textures, scanned things and skies: [Poly Haven](https://polyhaven.com), CC0.
 - MuJoCo (Apache 2.0), three.js, postprocessing and n8ao.
 
-See [THIRD_PARTY.md](THIRD_PARTY.md). No licence has been chosen for the project's own code yet.
+The project's own code is under the [MIT licence](LICENSE): use it for anything, also commercially, if you keep the copyright notice. The third-party parts above keep their own licences, see [THIRD_PARTY.md](THIRD_PARTY.md).

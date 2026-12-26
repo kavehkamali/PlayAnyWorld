@@ -6,6 +6,7 @@ colorTo: yellow
 sdk: static
 app_file: index.html
 pinned: true
+license: mit
 short_description: A home robot that works in any given world, from a prompt
 ---
 
@@ -16,3 +17,5 @@ A home robot that works in any given world, from a prompt. Watch recorded runs o
 [Project page and results](https://kavehkamali.github.io/PlayAnyWorld/) · [Code](https://github.com/kavehkamali/PlayAnyWorld) · [ActiveDx](https://github.com/kavehkamali/ActiveDx)
 
 Credits: Unitree G1-D and Dex3-1 models, Unitree Robotics, BSD-3-Clause (not affiliated). Kitchen appliances and props: NVIDIA PhysicalAI Kitchen assets, CC BY 4.0, modified. Textures, scans and skies: Poly Haven, CC0. MuJoCo, three.js, postprocessing, n8ao.
+
+Licence: MIT for the project's own code, © 2026 Kaveh Kamali. The third-party parts above keep their own licences, see THIRD_PARTY.md.
