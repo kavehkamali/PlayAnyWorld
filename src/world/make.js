@@ -48,6 +48,16 @@ export function goals(P, d = dice(P.seed ?? 1)) {
 
 const f = v => v.map(q => q.toFixed(4)).join(' '), box = (n, b) => `<geom name="${n}" class="fixed" type="box" pos="${f([(b[0] + b[1]) / 2, (b[2] + b[3]) / 2, (b[4] + b[5]) / 2])}" size="${f([(b[1] - b[0]) / 2, (b[3] - b[2]) / 2, (b[5] - b[4]) / 2])}"/>`;
 export const HOLDER = { bowl: { rx: .165, ry: .125, h: .10 }, basket: { rx: .15, ry: .19, h: .12, wall: .012 }, tray: { rx: .16, ry: .12, h: .045, wall: .01 } };
+/** Where the person looks from: the corner that shows the robot whole and as much furniture as possible. */
+function sight(P) {
+  const R = P.room, turn = a => Math.atan2(Math.sin(a), Math.cos(a)); let best = null;
+  for (const [cx, cy] of [[R.x0 + .3, R.y0 + .3], [R.x1 - .3, R.y0 + .3], [R.x0 + .3, R.y1 - .3], [R.x1 - .3, R.y1 - .3]]) {
+    if (P.pieces.some(q => Math.abs(cx - q.x) < q.w / 2 + .25 && Math.abs(cy - q.y) < q.d / 2 + .25)) continue;
+    const to = o => Math.atan2(o.y - cy, o.x - cx), r = Math.hypot(P.robot.x - cx, P.robot.y - cy), a = to(P.robot), off = P.pieces.map(q => turn(to(q) - a)), lo = Math.min(0, ...off), hi = Math.max(0, ...off), mid = Math.max(-.38, Math.min(.38, (lo + hi) / 2));
+    const seen = off.filter(v => Math.abs(v - mid) < .55).length, cost = Math.max(0, 1.9 - r) * 4 - seen - (cy < 0 ? .5 : 0); if (!best || cost < best.cost) best = { cost, eye: [cx, cy, 1.75], at: [cx + 2.2 * Math.cos(a + mid), cy + 2.2 * Math.sin(a + mid), .85] };
+  }
+  return best ?? { eye: [R.x0 + .35, R.y0 + .35, 1.75], at: [P.robot.x, P.robot.y, .85] };
+}
 /** Turn a plan into what the simulator and the renderer need. robotXml: public/robot.xml, the robot alone. */
 export function build(P, robotXml) {
   const R = P.room, S = STYLES[P.style] ?? STYLES.morning, G = [], solids = [], add = (n, b) => { G.push(box(n, b)); solids.push(b); }, post = (n, x, y, r, z0, z1) => { G.push(`<geom name="${n}" class="fixed" type="cylinder" pos="${f([x, y, (z0 + z1) / 2])}" size="${f([r, (z1 - z0) / 2])}"/>`); solids.push([x - r * .8, x + r * .8, y - r * .8, y + r * .8, z0, z1]); };
@@ -57,8 +67,8 @@ export function build(P, robotXml) {
   const objects = P.things.map(t => ({ name: t.n, ...THINGS[t.n], x: t.x, y: t.y, z: P.pieces[t.on].h, yaw: t.yaw ?? 0 })), loose = objects.map(o => { const type = o.shape === 'cup' ? 'cylinder' : o.shape, size = o.shape === 'sphere' ? [o.r] : o.shape === 'ellipsoid' ? [o.r, o.l, o.r] : o.shape === 'box' ? o.size : [o.r, o.h / 2], soft = o.name === 'sponge' ? 'solref=".02 1" solimp=".8 .95 .006"' : 'solref=".006 1" solimp=".92 .98 .001"'; return `<body name="${o.name}" pos="${f([o.x, o.y, o.z + high(o) / 2 + .001])}" euler="0 0 ${o.yaw}"><freejoint name="${o.name}"/><geom type="${type}" size="${f(size)}" mass="${o.mass}" friction="1 .012 .002" condim="6" ${soft}/></body>`; });
   const xml = robotXml.replace('<body name="AGV_link" pos="0 0 0" euler="0 0 0">', `<geom name="floor" type="plane" size="6 6 .1" class="fixed"/>\n${G.join('\n')}\n<body name="AGV_link" pos="${P.robot.x} ${P.robot.y} .1165" euler="0 0 ${P.robot.yaw}">`).replace('</worldbody>', loose.join('\n') + '\n</worldbody>');
   if (!xml.includes('name="floor"')) throw Error('The robot file has changed.');
-  const mid = P.pieces[0], eye = [R.x0 + .35, R.y0 + .35, 1.75]; if (Math.hypot(P.robot.x - eye[0], P.robot.y - eye[1]) < 1.3) eye[0] = R.x1 - .35;
-  return { xml, layout: { id: 'made', made: true, title: S.title, style: S, plan: P, room: R, robot: P.robot, pieces: P.pieces, holders, solids, objects, windows: [{ wall: 'left', a0: r3((R.y0 + R.y1) / 2 - .9), a1: r3((R.y0 + R.y1) / 2 + .9), z0: .95, z1: 2.25 }], tables: [], stools: [], runs: [], bowl: null, goals: P.goals, chores: P.goals.map(g => g.text), sun: S.sun, sky: { yaw: 0, strength: 2 }, view: { eye, at: [mid.x * .3, .2, .85], fov: 56 } } };
+  const { eye, at: aim } = sight(P);
+  return { xml, layout: { id: 'made', made: true, title: S.title, style: S, plan: P, room: R, robot: P.robot, pieces: P.pieces, holders, solids, objects, windows: [{ wall: 'left', a0: r3((R.y0 + R.y1) / 2 - .9), a1: r3((R.y0 + R.y1) / 2 + .9), z0: .95, z1: 2.25 }], tables: [], stools: [], runs: [], bowl: null, goals: P.goals, chores: P.goals.map(g => g.text), sun: S.sun, sky: { yaw: 0, strength: 2 }, view: { eye, at: aim, fov: 56 } } };
 }
 /** A plan as short text for an address, and back. Everything is checked, since addresses come from anywhere. */
 export const pack = P => btoa(JSON.stringify([P.seed, P.style, Object.values(P.room), P.robot && [P.robot.x, P.robot.y, P.robot.yaw], P.pieces.map(p => [p.t, p.x, p.y, p.w, p.d, p.h, p.wall ?? '']), P.holders.map(h => [h.t, h.x, h.y, h.on]), P.things.map(t => [t.n, t.x, t.y, t.on, t.yaw])])).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
