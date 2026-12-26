@@ -63,12 +63,24 @@ async function keep(t, extra = {}) {
   session = { ...session, ...extra, access_token: t.access_token, refresh_token: t.refresh_token || session?.refresh_token, scopes: (t.scope || session?.scopes?.join(' ') || '').split(' ').filter(Boolean), expires_at: Date.now() + (t.expires_in || 3600) * 1000 };
   await save(FILE, JSON.stringify(session, null, 2));
 }
+/** Another Homebot server may have renewed the shared sign-in already: each refresh token works once, so the newest one in the file counts. */
+async function newer() { let f = null; try { f = JSON.parse(await readFile(FILE, 'utf8')); } catch { return false; } if (!f?.refresh_token || f.refresh_token === session.refresh_token || f.expires_at <= session.expires_at) return false; session = f; return true; }
+async function renew() {
+  for (let n = 0; ; n++) {
+    if (await newer() && Date.now() < session.expires_at - 120e3) return;
+    const used = session.refresh_token;
+    try { return await keep(await tokenRequest({ grant_type: 'refresh_token', client_id: session.client_id, refresh_token: used, resource: RESOURCE })); } catch (e) {
+      if (!/invalid_grant|refresh_token|token_expired/.test(e.code || '')) throw e;
+      if (n < 1 && await newer()) continue;
+      // only this server's copy is dropped; the file may belong to a server that is still signed in
+      session = { ...session, access_token: null, refresh_token: null, expires_at: 0 }; throw Object.assign(Error('ChatGPT sign-in expired. Connect again.'), { code: 'signed_out' });
+    }
+  }
+}
 export async function accessToken() {
   if (!session) throw Object.assign(Error('Connect ChatGPT first.'), { code: 'signed_out' });
   if (Date.now() < session.expires_at - 120e3) return session.access_token;
-  refreshing ??= tokenRequest({ grant_type: 'refresh_token', client_id: session.client_id, refresh_token: session.refresh_token, resource: RESOURCE }).then(t => keep(t)).catch(async e => {
-    if (/invalid_grant|refresh_token|token_expired/.test(e.code || '')) { session = { ...session, access_token: null, refresh_token: null, expires_at: 0 }; await save(FILE, JSON.stringify(session, null, 2)); throw Object.assign(Error('ChatGPT sign-in expired. Connect again.'), { code: 'signed_out' }); } throw e;
-  }).finally(() => { refreshing = null; });
+  refreshing ??= renew().finally(() => { refreshing = null; });
   await refreshing; return session.access_token;
 }
 export async function signOut() { pending?.close(); session = null; await rm(FILE, { force: true }); }
