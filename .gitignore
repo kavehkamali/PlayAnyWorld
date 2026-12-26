@@ -1,0 +1,13 @@
+node_modules/
+dist/
+assets-src/
+.venv/
+.DS_Store
+*.log
+logs/
+bench/tapes/
+reports/
+research_notes/
+.claude/
+__pycache__/
+skills/old/

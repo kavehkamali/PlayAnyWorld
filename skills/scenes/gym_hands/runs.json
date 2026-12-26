@@ -1,0 +1,72 @@
+[
+ {
+  "day": "2026-12-25",
+  "chore": "make a tower wit hobjects not round",
+  "done": true,
+  "known": true,
+  "seconds": 123,
+  "calls": 9,
+  "steps": [
+   "scan_room {}: 11 s, done",
+   "look {\"cameras\":[\"head\"]}: 1 s, done",
+   "locate {\"count\":5}: 6 s, done",
+   "pick {\"hand\":\"left\",\"id\":\"o2\"}: 13 s, done",
+   "pick {\"hand\":\"right\"}: 18 s, done",
+   "place {\"hand\":\"left\"}: 30 s, done",
+   "rest {}: 2 s, done",
+   "look {\"cameras\":[\"head\"]}: 0 s, done",
+   "place {\"hand\":\"right\"}: 8 s, done"
+  ],
+  "failed": 0,
+  "skills": [
+   "robot/hand-limits"
+  ],
+  "had": [],
+  "undone": false
+ },
+ {
+  "day": "2026-12-25",
+  "chore": "add more",
+  "done": true,
+  "known": true,
+  "seconds": 193,
+  "calls": 17,
+  "steps": [
+   "locate {\"count\":3}: 2 s, done",
+   "pick {\"hand\":\"right\",\"id\":\"o10\"}: 8 s, done",
+   "place {\"hand\":\"right\"}: 11 s, done",
+   "locate {\"count\":5}: 3 s, done",
+   "pick {\"hand\":\"left\"}: 7 s, done",
+   "place {\"hand\":\"left\"}: 10 s, done",
+   "locate {\"count\":4}: 2 s, done",
+   "pick {\"hand\":\"left\"}: 10 s, done",
+   "place {\"hand\":\"left\"}: 9 s, done",
+   "pick {\"hand\":\"left\"}: 8 s, done",
+   "place {\"hand\":\"left\"}: 10 s, done",
+   "pick {\"hand\":\"left\"}: 4 s, failed: Target is out of reach by 1 cm. Move the base closer or pick another point., with 1 missed attempt(s) inside",
+   "rest {}: 4 s, done",
+   "drive_to {}: 16 s, done",
+   "pick {\"hand\":\"left\"}: 7 s, done",
+   "drive_to {}: 17 s, done",
+   "place {\"hand\":\"left\"}: 8 s, done"
+  ],
+  "failed": 1,
+  "skills": [
+   "robot/hand-limits",
+   "tasks/block-tower"
+  ],
+  "had": [
+   {
+    "kind": "tasks",
+    "name": "block-tower",
+    "title": "Stack non-round blocks",
+    "when": "When building a tower from non-round objects.",
+    "lines": [
+     "Leave a non-round block in place as the base and pick up the other blocks in separate hands.",
+     "Place the left-hand block on the base, then place the right-hand block on top of it."
+    ]
+   }
+  ],
+  "undone": false
+ }
+]

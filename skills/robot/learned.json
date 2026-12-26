@@ -1,0 +1,60 @@
+{
+ "wheels": {
+  "values": {
+   "turn": 0.9662,
+   "roll": 0.9973,
+   "a": 0.85
+  },
+  "what": {
+   "turn": "Real turn of the robot for one turn counted by the wheels",
+   "roll": "Real distance for one metre counted by the wheels",
+   "a": "Strongest push-off without the wheels slipping, m/s²"
+  },
+  "trials": 8,
+  "day": "2026-12-25"
+ },
+ "arms": {
+  "values": {
+   "follow": {
+    "shoulder_pitch_joint": 0,
+    "shoulder_roll_joint": 0,
+    "shoulder_yaw_joint": 0,
+    "elbow_joint": 0.0028,
+    "wrist_roll_joint": 0,
+    "wrist_pitch_joint": 0.0003,
+    "wrist_yaw_joint": 0
+   },
+   "quick": 1.9,
+   "clear": 0.05
+  },
+  "what": {
+   "follow": "How late each arm motor follows its target, s",
+   "quick": "Speed of free arm moves, times the careful speed",
+   "clear": "Room the arms keep to things they pass, m"
+  },
+  "trials": 132,
+  "day": "2026-12-25"
+ },
+ "hands": {
+  "values": {
+   "touch": 0.07,
+   "wrap": 0.16,
+   "grips": {
+    "two": 0.455,
+    "one": 0.4,
+    "curl": 0.958
+   },
+   "let": 0.6,
+   "draw": 0.027
+  },
+  "what": {
+   "touch": "Speed of the fingertips when they pinch a thing, m/s",
+   "wrap": "Speed of the fingers when the whole hand closes around a thing, m/s",
+   "grips": "How often each way of closing the hand held on",
+   "let": "Speed of the finger joints in the first moment of letting go, rad/s",
+   "draw": "How far the closing hand draws a thing along itself, m"
+  },
+  "trials": 32,
+  "day": "2026-12-25"
+ }
+}

@@ -1,0 +1,156 @@
+[
+ {
+  "day": "2026-12-24",
+  "chore": "Take one towel out of the left basket, lay it on the middle of the table, spread it flat and fold it in half",
+  "done": false,
+  "known": true,
+  "seconds": 181,
+  "calls": 14,
+  "steps": [
+   "scan_room {}: 14 s, done",
+   "look {\"cameras\":[\"head\"]}: 0 s, done",
+   "grab_cloth {\"hand\":\"left\"}: 24 s, done",
+   "hold_up {\"hand\":\"left\"}: 29 s, done",
+   "grab_cloth {\"hand\":\"right\"}: 30 s, done",
+   "hold_up {\"hand\":\"right\"}: 8 s, failed: The cloth slipped out of the fingertips. Look where it is.",
+   "look {\"cameras\":[\"head\"]}: 0 s, done",
+   "grab_cloth {\"hand\":\"right\"}: 14 s, done",
+   "hold_up {\"hand\":\"right\"}: 8 s, done",
+   "grab_cloth {\"hand\":\"left\"}: 2 s, failed: That pixel is not on the hanging cloth. Choose one on it, or let go of the cloth first.",
+   "look {\"cameras\":[\"head\"]}: 0 s, done",
+   "grab_cloth {\"hand\":\"left\"}: 2 s, failed: That pixel is not on the hanging cloth. Choose one on it, or let go of the cloth first.",
+   "hold_up {\"hand\":\"right\"}: 6 s, done",
+   "grab_cloth {\"hand\":\"left\"}: 2 s, failed: That pixel is not on the hanging cloth. Choose one on it, or let go of the cloth first."
+  ],
+  "failed": 4,
+  "skills": [
+   "robot/hand-limits",
+   "tasks/towel-transfer"
+  ],
+  "had": [
+   {
+    "kind": "tasks",
+    "name": "towel-transfer",
+    "title": "Get a secure towel grip",
+    "when": "Moving a towel from a basket to a table.",
+    "lines": [
+     "Aim grab_cloth at a raised fold with plenty of fabric rather than a thin edge that can slip free.",
+     "If the edge slips, retry grab_cloth directly with the same hand on a fuller fold instead of taking a separate head camera look.",
+     "If place reports an empty hand after grab_cloth, repeat grab_cloth with the same hand and retry place."
+    ]
+   }
+  ],
+  "undone": false
+ },
+ {
+  "day": "2026-12-25",
+  "chore": "Fold one towel",
+  "done": true,
+  "known": true,
+  "seconds": 220,
+  "calls": 10,
+  "steps": [
+   "scan_room {}: 14 s, done",
+   "look {\"cameras\":[\"head\"]}: 0 s, done",
+   "grab_cloth {\"hand\":\"left\"}: 29 s, done",
+   "hold_up {\"hand\":\"left\"}: 33 s, done",
+   "grab_cloth {\"hand\":\"right\"}: 30 s, done",
+   "hold_up {\"hand\":\"right\"}: 11 s, done",
+   "grab_cloth {\"hand\":\"left\"}: 32 s, done",
+   "lay_cloth {\"keep_hold\":true}: 11 s, failed: There is no free standing place from which both hands can lay it there. Choose a spot nearer to the edge of the surface.",
+   "lay_cloth {\"keep_hold\":true}: 18 s, done",
+   "fold_over {}: 10 s, done"
+  ],
+  "failed": 1,
+  "skills": [
+   "robot/hand-limits",
+   "tasks/towel-transfer"
+  ],
+  "had": [
+   {
+    "kind": "tasks",
+    "name": "towel-transfer",
+    "title": "Get a secure towel grip",
+    "when": "Moving a towel from a basket to a table.",
+    "lines": [
+     "Aim grab_cloth at a raised fold with plenty of fabric rather than a thin edge that can slip free.",
+     "If the edge slips, retry grab_cloth directly with the same hand on a fuller fold instead of taking a separate head camera look.",
+     "If place reports an empty hand after grab_cloth, repeat grab_cloth with the same hand and retry place."
+    ]
+   }
+  ],
+  "undone": false
+ },
+ {
+  "day": "2026-12-25",
+  "chore": "grab it and throuhg it on the floor",
+  "done": true,
+  "known": true,
+  "seconds": 85,
+  "calls": 6,
+  "steps": [
+   "grab_cloth {\"hand\":\"right\"}: 23 s, done, with 1 missed attempt(s) inside",
+   "place {\"hand\":\"right\"}: 34 s, failed: The arm cannot set it down there from here. Move, or choose a nearer spot., with 2 missed attempt(s) inside",
+   "look {\"cameras\":[\"head\"]}: 0 s, done",
+   "move_hand {\"hand\":\"right\",\"z\":1.19,\"pitch_deg\":25}: 3 s, done",
+   "set_fingers {\"hand\":\"right\",\"action\":\"open\"}: 1 s, done",
+   "drive_to {}: 5 s, done"
+  ],
+  "failed": 1,
+  "skills": [
+   "robot/hand-limits",
+   "tasks/towel-transfer"
+  ],
+  "had": [
+   {
+    "kind": "tasks",
+    "name": "towel-transfer",
+    "title": "Grip and lay out a towel",
+    "when": "Moving a towel to a table or laying it out for folding.",
+    "lines": [
+     "Aim grab_cloth at a raised fold with plenty of fabric rather than a thin edge that can slip free.",
+     "If the edge slips, retry grab_cloth directly with the same hand on a fuller fold instead of taking a separate head camera look.",
+     "If place reports an empty hand after grab_cloth, repeat grab_cloth with the same hand and retry place.",
+     "For folding, aim lay_cloth near a table edge with clear standing space so both hands can reach, and set keep_hold to true for fold_over."
+    ]
+   }
+  ],
+  "undone": false
+ },
+ {
+  "day": "2026-12-25",
+  "chore": "now grab it from the floor and use it to clean the window",
+  "done": false,
+  "known": true,
+  "seconds": 88,
+  "calls": 5,
+  "steps": [
+   "grab_cloth {\"hand\":\"left\"}: 20 s, failed: This hand cannot pinch there from here. Choose another spot of the cloth or use the other hand., with 2 missed attempt(s) inside",
+   "drive_to {}: 5 s, done",
+   "grab_cloth {\"hand\":\"right\"}: 19 s, failed: This hand cannot pinch there from here. Choose another spot of the cloth or use the other hand., with 2 missed attempt(s) inside",
+   "drive_to {}: 5 s, done",
+   "grab_cloth {\"hand\":\"right\"}: 21 s, failed: This hand cannot pinch there from here. Choose another spot of the cloth or use the other hand., with 2 missed attempt(s) inside"
+  ],
+  "failed": 3,
+  "skills": [
+   "robot/hand-limits",
+   "tasks/towel-transfer"
+  ],
+  "had": [
+   {
+    "kind": "tasks",
+    "name": "towel-transfer",
+    "title": "Grip, drop or lay out a towel",
+    "when": "Moving a towel to a table, dropping it on the floor or laying it out for folding.",
+    "lines": [
+     "Aim grab_cloth at a raised fold with plenty of fabric rather than a thin edge that can slip free.",
+     "If the edge slips, retry grab_cloth directly with the same hand on a fuller fold instead of taking a separate head camera look.",
+     "If place reports an empty hand after grab_cloth, repeat grab_cloth with the same hand and retry place.",
+     "For a simple floor drop, use move_hand to hold the towel above clear floor and open the fingers with set_fingers instead of trying to reach the floor with place.",
+     "For folding, aim lay_cloth near a table edge with clear standing space so both hands can reach, and set keep_hold to true for fold_over."
+    ]
+   }
+  ],
+  "undone": false
+ }
+]

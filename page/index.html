@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PlayAnyWorld: a home robot that works in any given world, from a prompt</title>
+<meta name="description" content="Give a home robot a room it has never seen and a chore in plain words. A large language model steers it with cameras and motor readings only. Runs in your browser.">
+<meta property="og:title" content="PlayAnyWorld"><meta property="og:description" content="A home robot that works in any given world, from a prompt. Play with it in your browser."><meta property="og:image" content="https://kavehkamali.github.io/PlayAnyWorld/hero.jpg"><meta name="theme-color" content="#f6f2ea">
+<link rel="icon" href="icon.svg"><link rel="stylesheet" href="page.css"></head><body>
+<header class="top"><a class="brand" href="#"><img src="icon.svg" alt="">PlayAnyWorld</a><nav><a href="#how">How it works</a><a href="#results">Results</a><a href="https://github.com/kavehkamali/PlayAnyWorld">Code</a><a class="go" href="play/">Play</a></nav></header>
+<main>
+<section class="hero"><div><h1>Any home. Any chore. Just ask.</h1><p class="lead">Give a home robot a room it has never seen and a chore in plain words. A large language model, GPT-6.3 Astra, steers it with nothing but its cameras and motor readings.</p><p class="cta"><a class="btn main" href="play/">Open the playground</a><a class="btn" href="play/?world=7">Give me a new home</a></p><p class="fine">Runs in your browser, on a laptop with a graphics chip. About 25 MB for the first room.</p></div><a class="shot" href="play/"><img src="hero.jpg" width="1280" height="800" alt="The robot in a made-up kitchen, with its three camera pictures at the side"></a></section>
+
+<section><h2>A playground, not a video</h2><div class="four">
+<a href="play/"><b>Watch</b><span>Real Astra runs, played back in 3D. Walk around while the robot works, and read every step it asked for.</span></a>
+<a href="play/?world=7"><b>Make a world</b><span>Every number is another home. Or drag furniture and things on a floor plan and send a friend the link.</span></a>
+<a href="play/?world=5"><b>Steer it</b><span>Take Astra's place: the same tools, and only the robot's camera picture to go by. It is harder than it looks.</span></a>
+<a href="play/?world=2"><b>Break it</b><span>Mess up the room, weaken a hand, bend the camera. The robot is not told and has to notice.</span></a></div>
+<p class="fine">Astra needs an OpenAI account to run live: bring your own key in the playground, or run the project on your computer and sign in with a ChatGPT plan. Watching, making worlds, steering and breaking need no account.</p></section>
+
+<section id="how"><h2>How it works</h2><p>One big mind that knows homes, and a few small specialists that know this robot's body. The mind looks at pictures and says what to do next. The specialists find the motion, many times a second, and join the moves smoothly.</p>
+<div class="flow"><div><small>every few seconds</small><b>Astra</b><span>Reads the chore and the pictures. Points at a pixel: “pick this up”.</span></div><i></i><div><small>50 times a second</small><b>Motion specialists</b><span>Arms: direct, optimised, around things, learned by flow matching, search. Wheels and fingers have their own. The quickest safe way wins.</span></div><i></i><div><small>500 times a second</small><b>Robot and world</b><span>Unitree G1-D on wheels, with two three-finger hands, in a physics simulation.</span></div></div>
+<div class="back"><span>Back to Astra: pictures from three cameras, and motor readings. Nothing else.</span></div>
+<div class="two"><div><h3>No peeking</h3><p>The simulator knows where everything is. The robot must not. Distance comes from comparing the two lenses in its head, the map from its own pictures, and grip from the load on its finger motors. An automatic test runs two worlds that differ only in things the robot cannot see, and checks that every word and picture sent to Astra is identical.</p></div>
+<div><h3>It learns its own body</h3><p>In training rooms the robot practises on plain shapes and measures itself: how fast its fingers may close, how slippery its fingertips are, how much its wheels slip. Those numbers are about the robot, so they hold in every home. No room sizes or positions are ever stored.</p></div></div></section>
+
+<section id="results"><h2>Results in homes it had never seen</h2>{{RESULTS}}</section>
+
+<section><h2>What it cannot do yet</h2><ul class="plain"><li>This is a simulation. Camera pictures are clean, and the physics uses simple shapes. Nothing here has been tested on a real robot.</li><li>The made-up homes are single rooms with tables, counters, sideboards and up to nine everyday things. “Any world” is the goal and the way the test is set up, not a proven claim.</li><li>Folding cloth works in our laundry room, but slowly and not every time. It is not part of the scored test.</li><li>Astra is a paid closed model. Results can change when it changes.</li></ul></section>
+
+<section><h2>Next to it: ActiveDx</h2><p>What should a robot do when a grasp fails and it does not know why? <a href="https://kavehkamali.github.io/ActiveDx/">ActiveDx</a> lets it run small tests on its own body to find out whether it saw wrong, gripped wrong, or was just unlucky. It uses the robot and the worlds of this project.</p></section>
+
+<section class="credits"><h2>Credits</h2><p>Robot model: Unitree G1-D and Dex3-1, Unitree Robotics, BSD-3-Clause. This project is not affiliated with Unitree or OpenAI. Kitchen appliances and props: NVIDIA PhysicalAI Kitchen assets, CC BY 4.0, modified. Textures, scans and skies: Poly Haven, CC0. Physics: MuJoCo, Apache 2.0. Drawing: three.js, postprocessing, n8ao.</p></section>
+</main></body></html>

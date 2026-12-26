@@ -1,0 +1,192 @@
+[
+ {
+  "room": "garden",
+  "goal": {
+   "text": "Put the lemon in the sink",
+   "want": [
+    {
+     "thing": "lemon",
+     "box": [
+      -0.62,
+      -0.06,
+      1.44,
+      1.82,
+      0.7,
+      0.92
+     ]
+    }
+   ]
+  },
+  "key": "lemon"
+ },
+ {
+  "room": "garden",
+  "goal": {
+   "text": "Put all the fruit in the wooden bowl",
+   "want": [
+    {
+     "thing": "apple",
+     "box": [
+      1.8649999999999998,
+      2.195,
+      1.5030000000000001,
+      1.737,
+      0.9,
+      1.12
+     ]
+    },
+    {
+     "thing": "lemon",
+     "box": [
+      1.8649999999999998,
+      2.195,
+      1.5030000000000001,
+      1.737,
+      0.9,
+      1.12
+     ]
+    },
+    {
+     "thing": "orange",
+     "box": [
+      1.8649999999999998,
+      2.195,
+      1.5030000000000001,
+      1.737,
+      0.9,
+      1.12
+     ]
+    },
+    {
+     "thing": "kiwi",
+     "box": [
+      1.8649999999999998,
+      2.195,
+      1.5030000000000001,
+      1.737,
+      0.9,
+      1.12
+     ]
+    },
+    {
+     "thing": "lime",
+     "box": [
+      1.8649999999999998,
+      2.195,
+      1.5030000000000001,
+      1.737,
+      0.9,
+      1.12
+     ]
+    }
+   ]
+  },
+  "key": "fruit"
+ },
+ {
+  "room": "loft",
+  "goal": {
+   "text": "Put the espresso cup in the sink",
+   "want": [
+    {
+     "thing": "espresso_cup",
+     "box": [
+      -0.88,
+      -0.32,
+      1.74,
+      2.12,
+      0.7,
+      0.92
+     ]
+    }
+   ]
+  },
+  "key": "cup"
+ },
+ {
+  "room": "loft",
+  "goal": {
+   "text": "Put the pear in the wooden bowl",
+   "want": [
+    {
+     "thing": "pear",
+     "box": [
+      0.08499999999999999,
+      0.41500000000000004,
+      0.16300000000000003,
+      0.397,
+      0.9,
+      1.12
+     ]
+    }
+   ]
+  },
+  "key": "pear"
+ },
+ {
+  "room": "galley",
+  "goal": {
+   "text": "Put the mug in the sink",
+   "want": [
+    {
+     "thing": "mug",
+     "box": [
+      0.42,
+      0.98,
+      -1.57,
+      -1.19,
+      0.7,
+      0.92
+     ]
+    }
+   ]
+  },
+  "key": "mug"
+ },
+ {
+  "room": "galley",
+  "goal": {
+   "text": "Put the jam jar beside the plate",
+   "want": [
+    {
+     "thing": "jam_jar",
+     "near": "plate"
+    }
+   ]
+  },
+  "key": "jam"
+ },
+ {
+  "room": "galley",
+  "goal": {
+   "text": "Put the apple in the wooden bowl",
+   "want": [
+    {
+     "thing": "apple",
+     "box": [
+      1.455,
+      1.7850000000000001,
+      1.303,
+      1.537,
+      0.9,
+      1.12
+     ]
+    }
+   ]
+  },
+  "key": "apple"
+ },
+ {
+  "room": "galley",
+  "goal": {
+   "text": "Put the tomato next to the potato, close together",
+   "want": [
+    {
+     "thing": "tomato",
+     "near": "potato"
+    }
+   ]
+  },
+  "key": "veg"
+ }
+]

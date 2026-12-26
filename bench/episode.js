@@ -1,0 +1,29 @@
+/** World side of the ActiveDx pilot, runs in the page. It breaks the robot secretly, waits for a failed grasp, and hands the same recording to every way of examining.
+ * The hidden cause goes into the result file only. Nothing here is sent to Astra except what Doctor returns. */
+import { Doctor, TESTS } from '/src/agent/dx.js';
+import { dice } from '/src/world/make.js';
+const h = window.homebot, R = h.robot, T = h.tools, D = window.DOC ??= new Doctor(T), z = () => Object.fromEntries(h.layout.objects.map(o => [o.name, [...h.plant.body(o.name).p]]));
+const spots = async () => (await D.coach.shapes()).filter(s => h.eyes.pixel(s.p)).map(s => { const c = h.eyes.pixel(s.p); D.level = s.z; return { x: Math.round(c[0]), y: Math.round(c[1]), l: R.ahead(s.p).l, f: R.ahead(s.p).f, p: s.p }; });
+/** Break the robot, let it pick until a grasp fails. */
+export async function fail({ kind, size, seed }) {
+  const d = dice(seed); h.plant.faults.noisy(seed); const want = d.u() < .5 ? 'left' : 'right'; h.plant.faults.set({ kind: kind === 'moved' ? 'none' : kind, side: want, size }); await D.run(R.turn(R.base().yaw + d.in(-.25, .25)));
+  for (let k = 0; k < 8; k++) {
+    const L = await spots(); if (!L.length) throw Error('nothing seen'); const own = L.filter(s => want === 'left' ? s.l > -.1 : s.l < .1), s = d.of(own.length ? own : L), hand = want, before = h.eyes.last && await T.see(), was = z(); let moved = false;
+    // a passing reason: somebody pushes the thing aside while the hand is on its way down
+    const near = () => h.layout.objects.map(o => ({ n: o.name, d: Math.hypot(...[0, 1].map(i => h.plant.body(o.name).p[i] - h.plant.body(`${hand}_hand_palm_link`).p[i])), up: h.plant.body(`${hand}_hand_palm_link`).p[2] - h.plant.body(o.name).p[2] })).sort((a, b) => a.d - b.d)[0]; let watch = null; if (kind === 'moved') watch = setInterval(() => { const q = near(); if (!moved && q.d < .16 && q.up < .22) { moved = true; const { mj, model, data } = h.plant, j = mj.mj_name2id(model, mj.mjtObj.mjOBJ_JOINT.value, q.n), a = model.jnt_qposadr[j], g = d.in(-3.1, 3.1); data.qpos[a] += .09 * Math.cos(g); data.qpos[a + 1] += .09 * Math.sin(g); mj.mj_forward(model, data); } }, 20);
+    const g = await D.grasp({ hand, x: s.x, y: s.y }).finally(() => clearInterval(watch)), now = z(), up = Object.keys(now).filter(n => now[n][2] > was[n][2] + .04), real = !!up.length, after = await T.see(); if (kind === 'moved' && !moved) { if (g.held) await D.putBack(hand); continue; }
+    if (!real) { if (g.held) { R.hold[hand] = null; } await D.free(hand); return window.EP = { kind: kind === 'moved' ? 'none' : kind, size, seed, hand, tries: k + 1, says: g.says, said_held: g.held, aim: [s.x, s.y], given: [{ type: 'input_text', text: `The robot tried to pick up the thing at pixel ${s.x}, ${s.y} with its ${hand} hand and does not have it.\nThe robot's own words: ${g.says}\nMissed attempts inside: ${JSON.stringify(g.tried)}` }, { type: 'input_text', text: 'Head camera before the grasp' }, { type: 'input_image', image_url: before, detail: 'original' }, { type: 'input_text', text: 'Head camera after it. This is the latest head picture.' }, { type: 'input_image', image_url: after, detail: 'original' }, { type: 'input_text', text: 'Motor recording of that hand during the last attempt: ' + JSON.stringify(g.log) }] }; }
+    if (g.held) await D.putBack(hand); }
+  return window.EP = null;
+}
+const truth = { weak: 'weak_fingers', slippery: 'slippery_fingers', camera: 'camera_turned', none: 'nothing_wrong' };
+/** One way of examining. active: Astra chooses tests. judge: from the recording. random: as many tests as active may do, but drawn by lot. retry: only repeats the grasp. */
+export async function examine(way, budget = 6) {
+  const E = window.EP, input = [{ role: 'user', content: [...E.given] }], done = [], t0 = R.time, w0 = performance.now(), d = dice(E.seed + 77); h.agent.label = 'dx_' + way; h.agent.name(); let server = way;
+  if (way === 'random' || way === 'all') { server = 'judge'; const other = E.hand === 'left' ? 'right' : 'left', list = way === 'all' ? [['flex_finger', E.hand], ['flex_finger', other], ['look_at_fingertip', E.hand], ['swing_arm', E.hand], ['grip_and_loosen', E.hand], ['grip_and_loosen', other]] : Array.from({ length: budget }, () => [d.of(TESTS), d.of(['left', 'right'])]);
+    for (const [name, hand] of list) { const a = { hand }; if (/grip|again/.test(name)) { const L = await spots(), s = (L.filter(s => hand === 'left' ? s.l > -.1 : s.l < .1)[0]) ?? L[0]; if (!s) continue; Object.assign(a, { x: s.x, y: s.y }); await T.see(); } done.push([name, hand]); input[0].content.push({ type: 'input_text', text: `Test ${done.length}: ${name} ${JSON.stringify(a)}` }, ...await D.test(name, a)); } }
+  let verdict = null; for (let k = 0; k < budget + 3 && !verdict; k++) {
+    const items = await h.agent.patient(null, { input, dx: server, effort: 'low' }); input.push(...items); const calls = items.filter(i => i.type === 'function_call'); if (!calls.length) { input.push({ role: 'user', content: [{ type: 'input_text', text: 'Please end with report_cause.' }] }); continue; }
+    for (const c of calls) { const a = JSON.parse(c.arguments || '{}'); if (c.name === 'report_cause') { verdict = a; break; } let output; if (done.length >= budget) output = '{"ok":false,"problem":"No tests are left. Give your verdict."}'; else { done.push([c.name, a.hand]); output = await D.test(c.name, a); } input.push({ type: 'function_call_output', call_id: c.call_id, output }); } }
+  const right = verdict?.cause === truth[E.kind], handOk = right && (['camera', 'none'].includes(E.kind) || verdict.hand === E.hand); return { way, truth: truth[E.kind], size: E.size, seed: E.seed, hand: E.hand, verdict, right, handOk, tests: done, robot_s: Math.round(R.time - t0), wall_s: Math.round((performance.now() - w0) / 1000), log: h.agent.id };
+}
