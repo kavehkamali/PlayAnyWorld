@@ -12,13 +12,13 @@ import { madeRoom } from './made.js';
 const BASE = import.meta.env.BASE_URL;
 
 const EXPOSURE = .98;
-/** Film look per room: tint of shadows and highlights, contrast, colour, haze in the sun beams. */
+/** Film look per room: tint of shadows and highlights, black point, contrast, colour, haze in the sun beams. */
 const LOOK = {
-  garden: { gain: 1.7, view: 1.7, low: [-.004, .0, .006], high: [1.04, 1.01, .95], contrast: .55, sat: 1.42, air: .006 },
-  loft: { gain: 1.12, low: [-.004, .001, .008], high: [1.05, 1., .92], contrast: .40, sat: 1.16, air: .008 },
-  galley: { gain: 1.85, view: .8, low: [-.004, .0, .006], high: [1.05, 1.01, .94], contrast: .58, sat: 1.42, air: .005 },
-  made: { gain: 1.08, view: 1, low: [.0, .001, .005], high: [1.03, 1., .95], contrast: .42, sat: 1.2, air: .006 },
-  laundry: { gain: 1.12, low: [.0, .001, .006], high: [1.04, 1., .93], contrast: .40, sat: 1.18, air: .009 },
+  garden: { gain: 2.05, white: [.96, 1, 1.13], view: 1.7, low: [-.004, .0, .006], high: [1.03, 1.01, .97], black: .035, contrast: .72, sat: 1.3, air: .003 },
+  loft: { gain: 2.0, white: [.94, 1, 1.12], low: [-.004, .001, .008], high: [1.03, 1., .96], black: .03, contrast: .66, sat: 1.12, air: .004 },
+  galley: { gain: 2.0, white: [1, 1, 1.01], view: .8, low: [-.004, .0, .006], high: [1.03, 1.01, .97], black: .04, contrast: .74, sat: 1.32, air: .002 },
+  made: { gain: 1.34, white: [.99, 1, 1.03], view: 1, low: [-.003, .0, .005], high: [1.02, 1., .97], black: .045, contrast: .8, sat: 1.22, air: .0015 },
+  laundry: { gain: 1.95, white: [.94, 1, 1.12], low: [.0, .001, .006], high: [1.03, 1., .96], black: .035, contrast: .66, sat: 1.14, air: .004 },
 };
 /** Speckled stone composite for the sink. */
 function speckle() {
@@ -49,7 +49,7 @@ export class View {
     this.fabricTex = Object.fromEntries(cloth);
     const R = L.room; shared.boxMin.value.set(R.x0, R.y0, 0); shared.boxMax.value.set(R.x1, R.y1, R.h); shared.probe.value.set((R.x0 + R.x1) / 2, (R.y0 + R.y1) / 2 - .3, 1.45);
     this.kitchen = new THREE.Group(); this.scene.add(this.kitchen);
-    if (L.made) { const m = await madeRoom(L, BASE, max); this.kitchen.add(m.group); this.floor = m.floor; this.scene.add(new THREE.HemisphereLight('#fbfaff', '#d9cbb8', 1.9)); }
+    if (L.made) { const m = await madeRoom(L, BASE, max); this.kitchen.add(m.group); this.floor = m.floor; this.addDaylight(L); }
     else for (const [g, lm] of [[shell, lmS], [cabinets, lmC], [props, lmP]]) {
       lm.channel = 1; lm.repeat.y = -1; lm.offset.y = 1; /* EXR rows run bottom-up */ lm.minFilter = lm.magFilter = THREE.LinearFilter; lm.generateMipmaps = false; lm.needsUpdate = true;
       g.scene.traverse(o => {
@@ -83,6 +83,14 @@ export class View {
 
     this.addRobot(robot.scene); this.addThings(new Map(scans)); this.addGrounding(); this.captureRoom(); this.setupMirror(); this.setupPost(); this.resize();
   }
+
+  /** Made homes have no baked light. The robot's cameras see them in the even light of the scored test. The person sees daylight that falls in through the window and leaves soft shadows. */
+  addDaylight(L) {
+    const even = new THREE.HemisphereLight('#fbfaff', '#d9cbb8', 1.9), w = L.windows[0], R = L.room, y = (w.a0 + w.a1) / 2, z = (w.z0 + w.z1) / 2, sky = new THREE.SpotLight('#eef4ff', 0, 0, 1.25, .9, 1.35);
+    sky.position.set(R.x0 + .06, y, z + .25); sky.target.position.set(R.x1, (y + (R.y0 + R.y1)) / 3, .55); sky.castShadow = true; sky.shadow.mapSize.set(2048, 2048); sky.shadow.camera.near = .12; sky.shadow.camera.far = 9; sky.shadow.bias = -.0006; sky.shadow.normalBias = .012; sky.shadow.radius = 14; sky.shadow.intensity = .5; this.scene.add(even, sky, sky.target); this.daylight = { even, sky };
+  }
+  /** Switches between the light for the person and the light for the robot's cameras. */
+  light(person) { const D = this.daylight; if (!D) return; D.even.intensity = person ? .5 : 1.9; D.sky.intensity = person ? 26 : 0; this.sun.intensity = this.layout.sun.energy * (person ? 1.5 : 1); this.scene.environmentIntensity = person ? .62 : 1; }
 
   addRobot(root) {
     this.robot = new THREE.Group(); this.scene.add(this.robot);
@@ -132,15 +140,17 @@ export class View {
     r.setRenderTarget(this.mirrorRT); r.clear(); r.render(this.scene, m); r.setRenderTarget(null); [this.floor.visible, this.cards.visible] = v;
   }
   setupPost() {
-    const c = this.composer = new EffectComposer(this.renderer, { frameBufferType: THREE.HalfFloatType, multisampling: 0 }); c.addPass(new RenderPass(this.scene, this.camera));
-    const ao = this.ao = new N8AOPostPass(this.scene, this.camera); Object.assign(ao.configuration, { aoRadius: .16, distanceFalloff: .5, intensity: 2.2, color: new THREE.Color(.05, .03, .02), gammaCorrection: false, halfRes: false }); ao.setQualityMode('Medium'); c.addPass(ao);
+    const c = this.composer = new EffectComposer(this.renderer, { frameBufferType: THREE.HalfFloatType, multisampling: 4 }); c.addPass(new RenderPass(this.scene, this.camera));
+    const ao = this.ao = new N8AOPostPass(this.scene, this.camera); Object.assign(ao.configuration, { aoRadius: this.layout.made ? .34 : .2, distanceFalloff: .6, intensity: this.layout.made ? 3.2 : 2.6, color: new THREE.Color(.05, .03, .02), gammaCorrection: false, halfRes: false }); ao.setQualityMode('High'); c.addPass(ao);
     const look = LOOK[this.layout.palette || this.layout.id] || LOOK.garden; this.renderer.toneMappingExposure = EXPOSURE * look.gain;
     c.addPass(new EffectPass(this.camera, new SunShafts(this.sun, this.camera, look.air, this.layout.room)));
-    this.lens = new DepthOfFieldEffect(this.camera, { worldFocusDistance: 1.8, worldFocusRange: 1.5, bokehScale: 2.2, resolutionScale: .5 }); this.lens.target = this.controls.target; this.lensPass = new EffectPass(this.camera, this.lens); this.lensPass.enabled = false; c.addPass(this.lensPass);
-    c.addPass(new EffectPass(this.camera, new BloomEffect({ intensity: .55, luminanceThreshold: 1.15, luminanceSmoothing: .5, mipmapBlur: true, radius: .78 }), new ToneMappingEffect({ mode: ToneMappingMode.AGX }), new Grade(look), new SMAAEffect(), new VignetteEffect({ offset: .28, darkness: .42 })));
+    this.lens = new DepthOfFieldEffect(this.camera, { worldFocusDistance: 1.8, worldFocusRange: 2.6, bokehScale: 1.4, resolutionScale: .5 }); this.lens.target = this.controls.target; this.lensPass = new EffectPass(this.camera, this.lens); this.lensPass.enabled = false; c.addPass(this.lensPass);
+    c.addPass(new EffectPass(this.camera, new BloomEffect({ intensity: .3, luminanceThreshold: 1.4, luminanceSmoothing: .5, mipmapBlur: true, radius: .78 }), new ToneMappingEffect({ mode: ToneMappingMode.AGX }), new Grade(look), new SMAAEffect(), new VignetteEffect({ offset: .3, darkness: .3 })));
   }
-  resize() { const w = innerWidth, h = innerHeight, d = Math.min(devicePixelRatio, 2); this.renderer.setPixelRatio(d); this.renderer.setSize(w, h, false); this.composer?.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.mirrorRT?.setSize(Math.round(w * d / 2), Math.round(h * d / 2)); }
+  resize() { const w = innerWidth, h = innerHeight, d = this.sharp ??= Math.min(2, Math.max(1.5, devicePixelRatio)); this.renderer.setPixelRatio(d); this.renderer.setSize(w, h, false); this.composer?.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.mirrorRT?.setSize(Math.round(w * d / 2), Math.round(h * d / 2)); }
 
+  /** Fine pictures where the computer can keep up, fewer pixels where it cannot. */
+  pace(dt) { const P = this.beat ??= []; if (document.hidden || dt > .5) { P.length = 0; return; } P.push(dt); if (P.length < 50) return; const m = P.sort((a, b) => a - b)[25]; P.length = 0; if (this.warm = (this.warm || 0) + 1, this.warm < 4 || m < .034 || this.sharp <= .8) return; this.warm = 2; this.sharp = Math.max(.8, this.sharp * .8); if (this.sharp < 1.3) this.ao.setQualityMode('Low'); this.resize(); }
   /** Copy body transforms from physics. `extra` maps visual-only nodes to a parent body and offset. */
   sync(plant) {
     const d = plant.data, x = d.xpos, q = d.xmat;
@@ -160,9 +170,11 @@ export class View {
     for (const d of [2.1, 1.7, 1.35]) for (let i = 0; i < 24; i++) { const a = i / 24 * 6.2832, x = look.x + d * Math.cos(a), y = look.y + d * Math.sin(a), wall = Math.min(x - R.x0, R.x1 - x, y - R.y0, R.y1 - y) - .25, v = Math.min(0, wall) * 4 + .5 * d + .3 * Math.cos(a - (this.angle ?? a)) + .9 * Math.max(Math.cos(a - face - 2.2), Math.cos(a - face + 2.2)) - (this.over(x, y) ? 2 : 0) - (this.blocked(look, x, y) ? 2.5 : 0); if (v > top) { top = v; best = a; far = d; } }
     const k = 1 - Math.exp(-dt * .55); this.far = (this.far ?? far) + (far - (this.far ?? far)) * k; this.angle = (this.angle ?? best) + Math.atan2(Math.sin(best - (this.angle ?? best)), Math.cos(best - (this.angle ?? best))) * k; const a = this.angle + .12 * Math.sin(this.clock * .13), to = new THREE.Vector3(look.x + this.far * Math.cos(a), look.y + this.far * Math.sin(a), 1.62 + .1 * Math.sin(this.clock * .19));
     this.camera.position.lerp(to, k * 1.6); this.controls.target.lerp(look, k * 2.2);
+    const c = this.camera.position; this.hid = this.inside(c.x, c.y) || this.blocked(look, c.x, c.y) ? (this.hid || 0) + dt : 0; if (this.hid > .25) { c.copy(to); this.controls.target.copy(look); this.hid = 0; } // behind or inside a tall cupboard: cut to the free side
   }
   /** Above furniture, where wall cabinets hang. */
   over(x, y) { return this.layout.solids.some(([a, b, c, d, , t]) => t > .5 && x > a - .1 && x < b + .1 && y > c - .1 && y < d + .1); }
+  inside(x, y) { return this.layout.solids.some(([a, b, c, d, , t]) => t > 1.3 && x > a - .15 && x < b + .15 && y > c - .15 && y < d + .15); }
   blocked(p, x, y) { for (const [a, b, c, d, , t] of this.layout.solids) if (t > 1.3) for (let i = 1; i < 9; i++) { const u = p.x + (x - p.x) * i / 8, v = p.y + (y - p.y) * i / 8; if (u > a - .22 && u < b + .22 && v > c - .22 && v < d + .22 && i > 2) return true; } return false; }
-  render(dt) { this.lensPass.enabled = !!this.film; if (this.film) this.track(dt); this.controls.update(dt); const r = this.layout.room, p = this.camera.position; if (!this.follow) { p.x = Math.min(r.x1 - .12, Math.max(r.x0 + .12, p.x)); p.y = Math.min(r.y1 - .12, Math.max(r.y0 + .06, p.y)); p.z = Math.min(r.h - .12, Math.max(.12, p.z)); } this.renderer.shadowMap.needsUpdate = true; /* once per frame: later passes hide things and would spoil the map */ this.renderMirror(this.camera); shared.mirrorOn.value = 1; this.composer.render(dt); shared.mirrorOn.value = 0; }
+  render(dt) { this.pace(dt); this.light(true); this.lensPass.enabled = !!this.film; if (this.film) this.track(dt); this.controls.update(dt); const r = this.layout.room, p = this.camera.position; if (!this.follow) { p.x = Math.min(r.x1 - .12, Math.max(r.x0 + .12, p.x)); p.y = Math.min(r.y1 - .12, Math.max(r.y0 + .06, p.y)); p.z = Math.min(r.h - .12, Math.max(.12, p.z)); } this.renderer.shadowMap.needsUpdate = true; /* once per frame: later passes hide things and would spoil the map */ this.renderMirror(this.camera); shared.mirrorOn.value = 1; this.composer.render(dt); shared.mirrorOn.value = 0; this.light(false); }
 }

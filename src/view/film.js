@@ -20,14 +20,14 @@ export class SunShafts extends Effect {
 }
 /** Film look after tone mapping: tinted shadows and highlights, gentle curve, fine grain. */
 export class Grade extends Effect {
-  constructor({ low = [0, 0, 0], high = [1, 1, 1], contrast = .2, sat = 1.1, grain = .011 }) {
+  constructor({ white = [1, 1, 1], low = [0, 0, 0], high = [1, 1, 1], black = 0, contrast = .2, sat = 1.1, grain = .006 }) {
     super('Grade', `
-      uniform vec3 uLow, uHigh; uniform float uC, uS, uG; uniform float uT;
+      uniform vec3 uLow, uHigh, uW; uniform float uB, uC, uS, uG; uniform float uT;
       float h(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
       void mainImage(const in vec4 c, const in vec2 uv, out vec4 o) {
-        vec3 x = clamp(c.rgb, 0., 1.); x = mix(x, x * x * (3. - 2. * x), uC); float l = dot(x, vec3(.2126, .7152, .0722)); x = mix(vec3(l), x, uS);
+        vec3 x = clamp((c.rgb * uW - uB) / (1. - uB), 0., 1.); x = mix(x, x * x * (3. - 2. * x), uC); float l = dot(x, vec3(.2126, .7152, .0722)); x = mix(vec3(l), x, uS);
         x += uLow * (1. - smoothstep(0., .55, l)); x *= mix(vec3(1.), uHigh, smoothstep(.25, .95, l)); x += (h(gl_FragCoord.xy + fract(uT) * 917.) - .5) * uG * (1. - .5 * l); o = vec4(x, c.a);
-      }`, { uniforms: new Map([['uLow', new THREE.Uniform(new THREE.Vector3(...low))], ['uHigh', new THREE.Uniform(new THREE.Vector3(...high))], ['uC', new THREE.Uniform(contrast)], ['uS', new THREE.Uniform(sat)], ['uG', new THREE.Uniform(grain)], ['uT', new THREE.Uniform(0)]]) });
+      }`, { uniforms: new Map([['uW', new THREE.Uniform(new THREE.Vector3(...white))], ['uLow', new THREE.Uniform(new THREE.Vector3(...low))], ['uHigh', new THREE.Uniform(new THREE.Vector3(...high))], ['uB', new THREE.Uniform(black)], ['uC', new THREE.Uniform(contrast)], ['uS', new THREE.Uniform(sat)], ['uG', new THREE.Uniform(grain)], ['uT', new THREE.Uniform(0)]]) });
   }
   update(r, b, dt) { this.uniforms.get('uT').value += dt; }
 }

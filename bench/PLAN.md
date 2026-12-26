@@ -23,3 +23,5 @@ Written down on 26 December 2026 at 00:52, while the first runs were already goi
 **ActiveDx, set 3 is finished** (03:13): Astra's two tests 35 of 40, two drawn by lot 29, the recording alone 25, the fixed list of six 36. Above 70%, but the lead over the draw is 15 points, not 20. By the rule the idea has not passed.
 
 **Homes without the middle layer is finished** (03:22): 31 of 40 against 34. Five chores were done only with the layer, two only without; that can be chance. On the 29 chores done both ways the middle time was 111 s with and 130 s without.
+
+**Look of the demo changed after the test** (26 Dec): the picture for the person got new light, contrast and sharpness. The robot's cameras keep the light of the scored runs; their pictures were compared with the version before in three rooms and differ only by rounding.

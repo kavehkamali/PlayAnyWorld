@@ -1,10 +1,10 @@
 [
  {
-  "id": "w201-0",
-  "text": "Put the sugar jar in the basket",
-  "title": "Seaside cabin",
+  "id": "loft-pear",
+  "text": "Put the pear in the wooden bowl",
+  "title": "Sunset loft",
   "done": true,
-  "seconds": 66,
+  "seconds": 101,
   "pic": true
  },
  {
@@ -16,14 +16,6 @@
   "pic": true
  },
  {
-  "id": "w202-3",
-  "text": "Put the pear next to the soap bottle",
-  "title": "Seaside cabin",
-  "done": true,
-  "seconds": 116,
-  "pic": true
- },
- {
   "id": "w216-1",
   "text": "Put all the fruit in the bowl",
   "title": "Morning flat",
@@ -32,11 +24,19 @@
   "pic": true
  },
  {
-  "id": "loft-pear",
-  "text": "Put the pear in the wooden bowl",
-  "title": "Sunset loft",
+  "id": "w201-0",
+  "text": "Put the sugar jar in the basket",
+  "title": "Seaside cabin",
   "done": true,
-  "seconds": 101,
+  "seconds": 66,
+  "pic": true
+ },
+ {
+  "id": "w202-3",
+  "text": "Put the pear next to the soap bottle",
+  "title": "Seaside cabin",
+  "done": true,
+  "seconds": 116,
   "pic": true
  },
  {

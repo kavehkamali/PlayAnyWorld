@@ -4,7 +4,7 @@
 
 [**Open the playground**](https://kavehkamali.github.io/PlayAnyWorld/play/) · [Project page and results](https://kavehkamali.github.io/PlayAnyWorld/) · [Mirror on Hugging Face](https://huggingface.co/spaces/kaveh-kamali/PlayAnyWorld) · Sister project: [ActiveDx](https://github.com/kavehkamali/ActiveDx)
 
-![The robot in a made-up kitchen](page/hero.jpg)
+[![A scored run: the robot puts a pear in a wooden bowl](page/media/teaser.jpg)](https://kavehkamali.github.io/PlayAnyWorld/)
 
 In the playground you can watch recorded Astra runs in 3D, make your own home and share it as a link, steer the robot yourself, and break it. None of that needs an account. For live Astra, bring your own OpenAI key there, or run the project on your computer and sign in with a ChatGPT plan:
 
