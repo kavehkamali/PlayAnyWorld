@@ -1,34 +1,58 @@
 [
  {
-  "id": "w1-1",
-  "text": "Put all the fruit in the bowl",
-  "title": "Adobe house",
-  "done": true,
-  "seconds": 254,
-  "pic": true
- },
- {
-  "id": "w5-0",
-  "text": "Put the pear in the tray",
-  "title": "Morning flat",
-  "done": true,
-  "seconds": 80,
-  "pic": true
- },
- {
-  "id": "w7-2",
-  "text": "Bring the milk carton to the table",
-  "title": "Adobe house",
-  "done": true,
-  "seconds": 87,
-  "pic": true
- },
- {
-  "id": "w10-3",
-  "text": "Put the pear next to the coffee tin",
+  "id": "w201-0",
+  "text": "Put the sugar jar in the basket",
   "title": "Seaside cabin",
   "done": true,
-  "seconds": 130,
+  "seconds": 66,
+  "pic": true
+ },
+ {
+  "id": "w203-2",
+  "text": "Bring the apple to the counter",
+  "title": "Pastel studio",
+  "done": true,
+  "seconds": 91,
+  "pic": true
+ },
+ {
+  "id": "w202-3",
+  "text": "Put the pear next to the soap bottle",
+  "title": "Seaside cabin",
+  "done": true,
+  "seconds": 116,
+  "pic": true
+ },
+ {
+  "id": "w216-1",
+  "text": "Put all the fruit in the bowl",
+  "title": "Morning flat",
+  "done": true,
+  "seconds": 221,
+  "pic": true
+ },
+ {
+  "id": "loft-pear",
+  "text": "Put the pear in the wooden bowl",
+  "title": "Sunset loft",
+  "done": true,
+  "seconds": 101,
+  "pic": true
+ },
+ {
+  "id": "w208-3",
+  "text": "Put the orange in the basket",
+  "title": "Morning flat",
+  "done": false,
+  "seconds": 171,
+  "pic": true
+ },
+ {
+  "id": "galley-apple",
+  "text": "Put the apple in the wooden bowl",
+  "title": "Blue galley",
+  "done": false,
+  "seconds": 84,
   "pic": true
  }
 ]

@@ -14,7 +14,7 @@ export class Play {
 
   // ---------- recorded runs ----------
   async watch() {
-    const box = this.box; box.append(text('p', '', 'Real runs of GPT-6.3 Astra steering the robot, played back in 3D. Turn the view while they play. Astra had never seen these homes.')); this.runs ??= await fetch(this.A.base + 'runs/list.json').then(r => r.ok ? r.json() : []).catch(() => []); if (box !== this.box) return;
+    const box = this.box; box.append(text('p', '', 'Real runs of GPT-6.3 Astra steering the robot, played back in 3D. Turn the view while they play. All come from the scored test, two of them failed.')); this.runs ??= await fetch(this.A.base + 'runs/list.json').then(r => r.ok ? r.json() : []).catch(() => []); if (box !== this.box) return;
     if (!this.runs.length) box.append(text('p', 'none', 'No recordings here yet.')); for (const r of this.runs) { const a = el('a', 'runcard' + (this.A.run === r.id ? ' on' : '')); a.href = '?run=' + r.id; if (r.pic) { const i = el('img'); i.src = `${this.A.base}runs/${r.id}.jpg`; i.alt = ''; i.loading = 'lazy'; a.append(i); } const d = el('span'); d.append(text('b', '', r.text), text('em', r.done ? 'good' : 'bad', `${r.done ? 'Done' : 'Not done'}, ${Math.floor(r.seconds / 60)}:${String(Math.round(r.seconds % 60)).padStart(2, '0')} · ${r.title}`)); a.append(d); box.append(a); }
   }
 

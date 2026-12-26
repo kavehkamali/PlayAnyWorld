@@ -67,6 +67,13 @@ Simplified: camera pictures have no sensor noise or blur, lens and joint calibra
 
 ## Scored runs
 
+| Test, 26 December 2026 | Chores done |
+|---|---|
+| 20 made-up homes, new to Astra and the robot, one try each | 34 of 40 (85%, 95% range 71 to 93%) |
+| Three hand-built kitchens, two of them used during development | 6 of 8 |
+
+All in simulation. The plan, its changes and every single run are in [`bench`](bench/PLAN.md).
+
 ```bash
 node bench/run.js homes bench/homes.json 1
 ```
