@@ -13,7 +13,8 @@ const tests = [
   fn('look', 'A fresh picture from the head camera.'),
 ];
 const set = (tools, description) => [{ type: 'namespace', name: 'body', description, tools }];
-export const TOOLSETS = { active: set([...tests, report], 'Small tests that the robot can do on itself, and the verdict.'), judge: set([report], 'The verdict.'), retry: set([tests[4], tests[5], report], 'Trying again, and the verdict.') };
+const own = set([...tests, report], 'Small tests that the robot can do on itself, and the verdict.');
+export const TOOLSETS = { active: own, active2: own, judge: set([report], 'The verdict.'), retry: set([tests[4], tests[5], report], 'Trying again, and the verdict.') };
 const head = `You examine a Unitree G1-D home robot with two arms and three-finger hands. It has just failed to pick something up. You get what the robot itself recorded: pictures of its own head camera and readings of its own motors. You find the true cause.
 
 There are four possible causes, all about equally likely:
@@ -23,8 +24,9 @@ Know this about the robot:
 - Motors report angle and torque. The torque reading is computed from the motor current: a worn motor shows a normal reading although less force arrives at the finger. Readings are a little noisy.
 - Only one thing is wrong at most. A fault of the fingers is in one hand only, the one that failed; the other hand is then healthy and can be used for comparison.
 - Positions come from the head camera's two lenses. Both lenses sit in one housing, so a knocked camera still measures distances correctly but in a wrong direction.`;
+const testing = n => `\nFind out by testing. You may do at most ${n} tests; each costs time, so choose the test that best separates the causes that are still possible, and stop as soon as you are sure. Do not guess from the recording alone.`;
 const ways = {
-  active: `\nFind out by testing. You may do at most 6 tests; each costs time, so choose the test that best separates the causes that are still possible, and stop as soon as you are sure. Do not guess from the recording alone.`,
+  active: testing(6), active2: testing(2),
   judge: `\nNo further tests are possible. Decide from what you are given.`, retry: `\nYou may repeat the grasp, at most 6 times. Then decide.`,
 };
 export const dxText = way => head + ways[way] + '\n\nAlways end with report_cause. Do not write other text.';
